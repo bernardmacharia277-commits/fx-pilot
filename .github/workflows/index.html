@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FX Pilot – AI forex assistant</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f5fd1">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f5;--card:#fff;--ink:#14212b;--mut:#5d6b78;--line:#d8e0e7;--acc:#1f5fd1;--buy:#0f8a5f;--sell:#c8353b;--warn:#b7791f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101820;--card:#18232e;--ink:#e6edf3;--mut:#93a3b1;--line:#2a3846;--acc:#5b92f0;--buy:#34c28c;--sell:#ef6b70;--warn:#e0a84a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101820;--card:#18232e;--ink:#e6edf3;--mut:#93a3b1;--line:#2a3846;--acc:#5b92f0;--buy:#34c28c;--sell:#ef6b70;--warn:#e0a84a;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:12px 14px 90px}
+h1{font-size:20px;margin:6px 0 2px;font-weight:600}h2{font-size:16px;margin:0 0 8px;font-weight:600}
+.sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+select,input,button{font:inherit;color:var(--ink)}
+select,input{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:500;cursor:pointer}
+button.ghost{background:transparent;color:var(--acc);border:1px solid var(--line)}
+button.danger{background:var(--sell)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:12px 2px;font-size:12px}
+nav button[aria-selected=true]{color:var(--acc);box-shadow:inset 0 2px 0 var(--acc)}
+.price{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}
+canvas{width:100%;height:170px;display:block}
+.call{font-size:34px;font-weight:600;letter-spacing:.5px}
+.BUY{color:var(--buy)}.SELL{color:var(--sell)}.HOLD{color:var(--warn)}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.grid div{background:var(--bg);border-radius:8px;padding:8px}.grid small{display:block;color:var(--mut);font-size:12px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+ul{margin:6px 0 0;padding-left:18px}li{margin:3px 0}
+.note{font-size:12px;color:var(--mut)}
+.chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;border:1px solid var(--line)}
+.flag{border-left:3px solid var(--warn);padding:6px 10px;margin:6px 0;background:var(--bg);border-radius:0 8px 8px 0}
+.flag.ok{border-color:var(--buy)}.flag.bad{border-color:var(--sell)}
+video{width:100%;border-radius:8px;background:#000;max-height:200px}
+.chat{height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:2px}
+.m{max-width:88%;padding:8px 11px;border-radius:12px;background:var(--bg)}.m.u{align-self:flex-end;background:var(--acc);color:#fff}
+.sw{display:flex;align-items:center;gap:8px}
+.tab[hidden]{display:none}
+.log{font-size:13px;font-variant-numeric:tabular-nums;max-height:160px;overflow:auto}
+#navShare svg{display:block;margin:0 auto 2px}#navShare.on{color:var(--sell)}#navShare.on svg{filter:drop-shadow(0 0 3px var(--sell))}
+.pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(60px + env(safe-area-inset-bottom,0px));background:var(--card);border:1px solid var(--sell);border-radius:99px;padding:6px 8px 6px 14px;display:flex;align-items:center;gap:10px;font-size:13px;z-index:6;white-space:nowrap}
+.pill[hidden]{display:none}.pill i{width:8px;height:8px;border-radius:50%;background:var(--sell)}.pill button{padding:4px 10px;background:var(--sell)}
+.ob{position:fixed;inset:0;background:rgba(10,18,26,.72);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}.ob[hidden]{display:none}.ob .card{max-width:420px;width:100%}.ob button{width:100%;margin-top:8px}.ob .ok{color:var(--buy)}
+</style>
+</head>
+<body>
+<main>
+<h1>FX Pilot</h1>
+<p class="sub">AI assistant for forex traders. Demo mode: simulated prices, no real money.</p>
+
+<section class="tab" id="t-signal">
+ <div class="card">
+  <div class="row sp"><select id="pair" aria-label="Currency pair"><option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option><option>AUD/USD</option></select><span class="chip" id="sess"></span></div>
+  <div class="row sp" style="margin-top:8px"><div class="price" id="px">–</div><div id="chg" class="note"></div></div>
+  <canvas id="cv" aria-label="Price chart"></canvas>
+ </div>
+ <div class="card">
+  <h2>Signal</h2>
+  <div class="call" id="call">–</div>
+  <div class="row sp"><span class="note">Confidence</span><span id="conf" class="note"></span></div>
+  <div class="bar"><i id="confbar" style="width:0"></i></div>
+  <div class="grid"><div><small>Entry</small><b id="en">–</b></div><div><small>Stop-loss</small><b id="sl">–</b></div><div><small>Target</small><b id="tp">–</b></div></div>
+  <ul id="why"></ul>
+  <p class="note">Indicators are calculated in code (SMA 20/50, RSI 14). The AI explains them; it doesn’t guess. This is analysis, not financial advice.</p>
+ </div>
+ <div class="card">
+  <h2>Ask the assistant</h2>
+  <div class="chat" id="chat"><div class="m">Hi! Ask me why the signal is what it is, or about risk, news and sessions.</div></div>
+  <div class="row" style="margin-top:8px"><input id="q" style="flex:1" placeholder="Why SELL on this pair?" aria-label="Message"><button id="send">Send</button></div>
+ </div>
+</section>
+
+<section class="tab" id="t-coach" hidden>
+ <div class="card">
+  <h2>Screen coach</h2>
+  <p class="sub">Share your MT5 or TradingView window. The coach reads your chart and positions and flags risky habits.</p>
+  <video id="vid" autoplay muted playsinline hidden></video>
+  <div class="row" style="margin-top:8px"><button id="share">Share screen</button><button class="ghost" id="stop" hidden>Stop</button><button class="ghost" id="demo">See sample report</button></div>
+  <p class="note" id="shareMsg"></p>
+  <p class="note" style="margin-top:10px">On a phone, or if sharing is blocked, upload a screenshot instead:</p>
+  <input type="file" id="shot" accept="image/*" aria-label="Upload a screenshot">
+  <img id="shotImg" alt="Uploaded screenshot" hidden style="width:100%;border-radius:8px;margin-top:8px">
+ </div>
+ <div class="card"><h2>Trade review</h2><div id="report"><p class="note">Share your screen or open the sample report to see how your trading is reviewed.</p></div></div>
+</section>
+
+<section class="tab" id="t-alerts" hidden>
+ <div class="card">
+  <h2>New alert</h2>
+  <div class="row"><select id="ap"><option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option><option>AUD/USD</option></select>
+  <select id="ac"><option value="above">goes above</option><option value="below">drops below</option></select>
+  <input id="av" type="number" step="0.0001" placeholder="Price" style="width:110px"><button id="addA">Add</button></div>
+  <p class="note">Real version sends these to Telegram, Discord or push.</p>
+ </div>
+ <div class="card"><h2>Active alerts</h2><div id="alist"><p class="note">No alerts yet. Add one above.</p></div></div>
+ <div class="card"><h2>Upcoming news</h2>
+  <div class="flag bad"><b>US CPI</b> in 1h 20m<br><span class="note">High impact: spreads widen, avoid new USD trades.</span></div>
+  <div class="flag"><b>ECB speech</b> in 5h<br><span class="note">Medium impact for EUR pairs.</span></div>
+  <p class="note">Sample data. The live version reads an economic calendar feed.</p>
+ </div>
+</section>
+
+<section class="tab" id="t-auto" hidden>
+ <div class="card">
+  <div class="row sp"><h2 style="margin:0">Auto-trading</h2><span class="chip" style="color:var(--warn)">Paper only</span></div>
+  <p class="sub">Orders go to a practice account. The risk limits below are enforced in code, not by the AI.</p>
+  <div class="sw"><input type="checkbox" id="autoOn"><label for="autoOn">Follow signals automatically</label></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+   <div><small>Risk per trade</small><input id="rk" type="number" value="1" step="0.5" min="0.5" max="2" style="width:100%"></div>
+   <div><small>Daily loss limit %</small><input id="dl" type="number" value="3" step="0.5" min="1" max="5" style="width:100%"></div>
+  </div>
+  <div class="row sp"><span>Balance <b id="bal">$10,000.00</b></span><span>Today <b id="pnl">$0.00</b></span></div>
+  <div class="row" style="margin-top:10px"><button class="danger" id="kill">Kill switch</button><button class="ghost" id="reset">Reset</button></div>
+  <p class="note">Stop-loss is always required. Trading halts when the daily loss limit is hit.</p>
+ </div>
+ <div class="card"><h2>Trade log</h2><div class="log" id="log"><span class="note">No trades yet. Turn on auto-trading to start.</span></div></div>
+</section>
+</main>
+
+<nav role="tablist">
+ <button role="tab" aria-selected="true" data-t="signal">Signal</button>
+ <button role="tab" aria-selected="false" data-t="coach">Coach</button>
+ <button role="tab" aria-selected="false" data-t="alerts">Alerts</button>
+ <button role="tab" aria-selected="false" data-t="auto">Auto</button>
+ <button id="navShare" aria-label="Turn screen sharing on or off" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Share</button>
+ <div class="pill" id="pill" hidden><i></i><span id="pillTxt">Coach is watching</span><button id="pillStop">Stop</button></div>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const base={"EUR/USD":1.0850,"GBP/USD":1.2710,"USD/JPY":151.20,"AUD/USD":0.6570};
+const dec=p=>p==="USD/JPY"?3:5;
+let data={};
+function seed(p){let s=0;for(const c of p)s+=c.charCodeAt(0);return()=>{s=(s*9301+49297)%233280;return s/233280}}
+function gen(p){const r=seed(p),a=[];let v=base[p],t=0;const step=base[p]*0.0004;for(let i=0;i<120;i++){t=t*.9+(r()-.5)*step*2;v+=t+(r()-.5)*step;a.push(v)}return a}
+Object.keys(base).forEach(p=>data[p]=gen(p));
+const sma=(a,n)=>a.slice(-n).reduce((x,y)=>x+y,0)/n;
+function rsi(a,n=14){let g=0,l=0;for(let i=a.length-n;i<a.length;i++){const d=a[i]-a[i-1];d>0?g+=d:l-=d}return l===0?100:100-100/(1+g/l)}
+function cur(){return $("pair").value}
+function sessionName(){const h=new Date().getUTCHours();if(h>=13&&h<17)return"London + New York overlap";if(h>=7&&h<16)return"London session";if(h>=13&&h<22)return"New York session";return"Tokyo / Sydney session"}
+function draw(){const p=cur(),a=data[p],cv=$("cv"),dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);const cs=getComputedStyle(document.documentElement);
+const v=a.slice(-80),mn=Math.min(...v),mx=Math.max(...v),Y=q=>h-6-(q-mn)/(mx-mn)*(h-12);
+function line(arr,col,wd){x.beginPath();x.strokeStyle=col;x.lineWidth=wd;arr.forEach((q,i)=>{const X=i/(arr.length-1)*w;i?x.lineTo(X,Y(q)):x.moveTo(X,Y(q))});x.stroke()}
+const s20=v.map((_,i)=>{const k=a.length-80+i;return k>=19?sma(a.slice(0,k+1),20):null}),pts20=s20.map((q,i)=>q).filter(q=>q!==null);
+line(v,cs.getPropertyValue("--ink").trim(),1.6);
+x.beginPath();x.strokeStyle=cs.getPropertyValue("--acc").trim();x.lineWidth=1.4;s20.forEach((q,i)=>{if(q===null)return;const X=i/(v.length-1)*w;i?x.lineTo(X,Y(q)):x.moveTo(X,Y(q))});x.stroke()}
+function analyse(){const p=cur(),a=data[p],d=dec(p),last=a[a.length-1],prev=a[a.length-2];
+const s20=sma(a,20),s50=sma(a,50),r=rsi(a);let score=0;const why=[];
+if(s20>s50){score++;why.push("Short-term average is above the long-term average: uptrend.")}else{score--;why.push("Short-term average is below the long-term average: downtrend.")}
+if(r>70){score--;why.push("RSI "+r.toFixed(0)+": overbought, pullback risk.")}else if(r<30){score++;why.push("RSI "+r.toFixed(0)+": oversold, bounce possible.")}else why.push("RSI "+r.toFixed(0)+": neutral momentum.")
+if(last>s20){score+=.5;why.push("Price is above its 20-period average.")}else{score-=.5;why.push("Price is below its 20-period average.")}
+why.push("High-impact US CPI in 1h 20m: consider waiting.");
+const call=score>=1.5?"BUY":score<=-1.5?"SELL":"HOLD";const conf=Math.min(85,45+Math.abs(score)*14);
+const atr=a.slice(-14).reduce((s,q,i,arr)=>i?s+Math.abs(q-arr[i-1]):s,0)/13*3;
+const dir=call==="SELL"?-1:1;
+$("px").textContent=last.toFixed(d);const c=(last-prev)/prev*100;$("chg").textContent=(c>=0?"+":"")+c.toFixed(3)+"%";$("chg").style.color=c>=0?"var(--buy)":"var(--sell)";
+const el=$("call");el.textContent=call;el.className="call "+call;$("conf").textContent=conf.toFixed(0)+"%";$("confbar").style.width=conf+"%";
+if(call==="HOLD"){$("en").textContent="–";$("sl").textContent="–";$("tp").textContent="–"}
+else{$("en").textContent=last.toFixed(d);$("sl").textContent=(last-dir*atr*1.5).toFixed(d);$("tp").textContent=(last+dir*atr*3).toFixed(d)}
+$("why").innerHTML=why.map(t=>"<li>"+t+"</li>").join("");
+return{call,why,r}}
+let sig;
+function refresh(){sig=analyse();draw();$("sess").textContent=sessionName()}
+function tick(){for(const p in data){const a=data[p];const n=a[a.length-1]+(Math.random()-.5)*base[p]*0.0003;a.push(n);if(a.length>200)a.shift()}refresh();checkAlerts();autoStep()}
+$("pair").onchange=refresh;
+
+// chat
+function say(t,u){const m=document.createElement("div");m.className="m"+(u?" u":"");m.textContent=t;$("chat").appendChild(m);$("chat").scrollTop=1e9}
+function reply(q){q=q.toLowerCase();if(/why|signal|buy|sell/.test(q))return"The "+sig.call+" call on "+cur()+" comes from: "+sig.why.slice(0,3).join(" ")+" Always size the trade so a stop-out costs 1% or less of your account.";
+if(/risk|lot|size/.test(q))return"Risk 1% of your account per trade. Lot size = (account × 1%) ÷ (stop distance in pips × pip value).";
+if(/news|cpi|nfp/.test(q))return"High-impact news can widen spreads and spike price. The safest habit is to stay flat 15 minutes either side of the release.";
+if(/session|time/.test(q))return"Right now: "+sessionName()+". The London and New York overlap is usually the most active window for EUR/USD and GBP/USD.";
+return"I can explain the signal, position sizing, news timing or sessions. In the full version I’m powered by Claude and see live data."}
+function ask(){const t=$("q").value.trim();if(!t)return;say(t,1);$("q").value="";setTimeout(()=>say(reply(t)),400)}
+$("send").onclick=ask;$("q").onkeydown=e=>{if(e.key==="Enter")ask()};
+
+// tabs
+document.querySelectorAll("nav button[data-t]").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button[data-t]").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".tab").forEach(s=>s.hidden=s.id!=="t-"+b.dataset.t);if(b.dataset.t==="signal")draw();window.scrollTo(0,0)});
+
+// coach
+function report(){$("report").innerHTML='<div class="flag bad"><b>No stop-loss on EUR/USD long</b><br><span class="note">Add one before anything else. Suggested: 25 pips below entry.</span></div><div class="flag bad"><b>Risk is 4.2% of account</b><br><span class="note">Lot size 0.8 is too big for a $10,000 account. Try 0.2 lots.</span></div><div class="flag"><b>Two correlated pairs open</b><br><span class="note">EUR/USD and GBP/USD tend to move together, so this is nearly one doubled trade.</span></div><div class="flag"><b>Possible revenge trade</b><br><span class="note">New entry 3 minutes after a losing close. Take a short break.</span></div><div class="flag ok"><b>Trading with the trend</b><br><span class="note">Your direction matches the 4h trend. Good.</span></div><p class="note">Sample report. The live version reads your actual screen with a vision model.</p>'}
+let stream;
+$("demo").onclick=report;
+async function startShare(){try{stream=await navigator.mediaDevices.getDisplayMedia({video:true});$("vid").srcObject=stream;$("vid").hidden=false;$("stop").hidden=false;$("shareMsg").textContent="Sharing. The real app sends a frame every few seconds to the vision model.";setTimeout(report,1500);stream.getVideoTracks()[0].onended=stopShare;onShareOn()}catch(e){$("shareMsg").textContent="Screen sharing isn’t available here (your browser or this preview blocked it). Open the page link directly in a desktop browser (Chrome, Edge or Firefox), or upload a screenshot below."}}
+function stopShare(){stream&&stream.getTracks().forEach(t=>t.stop());$("vid").hidden=true;$("stop").hidden=true;$("shareMsg").textContent="Sharing stopped.";onShareOff()}
+$("stop").onclick=stopShare;
+$("share").onclick=startShare;
+$("navShare").onclick=()=>stream&&stream.active?stopShare():startShare();
+$("pillStop").onclick=stopShare;
+let frames=0,fT=null;
+function onShareOn(){frames=0;$("navShare").classList.add("on");$("navShare").setAttribute("aria-pressed","true");$("pill").hidden=false;$("pillTxt").textContent="Coach is watching";clearInterval(fT);fT=setInterval(()=>{const v=$("vid");if(!v.videoWidth)return;const c=document.createElement("canvas");c.width=640;c.height=Math.round(640*v.videoHeight/v.videoWidth);c.getContext("2d").drawImage(v,0,0,c.width,c.height);frames++;$("pillTxt").textContent="Coach is watching · "+frames+" frames read"},5000)}
+function onShareOff(){clearInterval(fT);$("navShare").classList.remove("on");$("navShare").setAttribute("aria-pressed","false");$("pill").hidden=true}
+$("shot").onchange=e=>{const f=e.target.files[0];if(!f)return;$("shotImg").src=URL.createObjectURL(f);$("shotImg").hidden=false;$("shareMsg").textContent="Screenshot received. Review below.";report()}
+
+// alerts
+let alerts=[];
+function renderA(){$("alist").innerHTML=alerts.length?alerts.map((a,i)=>'<div class="row sp flag '+(a.hit?"ok":"")+'"><span>'+a.p+" "+(a.c==="above"?"above ":"below ")+a.v+(a.hit?" (triggered)":"")+'</span><button class="ghost" data-i="'+i+'">Remove</button></div>').join(""):'<p class="note">No alerts yet. Add one above.</p>';$("alist").querySelectorAll("button").forEach(b=>b.onclick=()=>{alerts.splice(b.dataset.i,1);renderA()})}
+$("addA").onclick=()=>{const v=parseFloat($("av").value);if(!v)return;alerts.push({p:$("ap").value,c:$("ac").value,v,hit:false});$("av").value="";renderA()}
+function checkAlerts(){let ch=false;alerts.forEach(a=>{if(a.hit)return;const l=data[a.p].slice(-1)[0];if(a.c==="above"?l>=a.v:l<=a.v){a.hit=true;ch=true}});if(ch)renderA()}
+
+// auto (paper)
+let bal=10000,day=0,pos=null,halted=false,tcount=0;
+function money(n){return(n<0?"-$":"$")+Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",")}
+function logl(t){const l=$("log");if(l.firstChild&&l.firstChild.className==="note")l.innerHTML="";const d=document.createElement("div");d.textContent=new Date().toLocaleTimeString()+" "+t;l.prepend(d)}
+function updAuto(){$("bal").textContent=money(bal);$("pnl").textContent=money(day);$("pnl").style.color=day>=0?"var(--buy)":"var(--sell)"}
+function autoStep(){if(!$("autoOn").checked||halted)return;const p="EUR/USD",a=data[p],last=a[a.length-1];
+if(pos){const pnl=(last-pos.e)*pos.d/Math.abs(pos.e-pos.sl);const R=pnl;const risk=bal*($("rk").value/100);
+if((pos.d>0&&last<=pos.sl)||(pos.d<0&&last>=pos.sl)){const r=-risk;bal+=r;day+=r;logl("Stop-loss hit on "+p+": "+money(r));pos=null}
+else if((pos.d>0&&last>=pos.tp)||(pos.d<0&&last<=pos.tp)){const r=risk*2;bal+=r;day+=r;logl("Target hit on "+p+": +"+money(r));pos=null}
+if(-day>=10000*$("dl").value/100){halted=true;logl("Daily loss limit reached. Trading halted.")}updAuto();return}
+const s=analyse_for(p);if(s.call!=="HOLD"&&Math.random()<.25){const d=s.call==="BUY"?1:-1,atr=a.slice(-14).reduce((q,v,i,arr)=>i?q+Math.abs(v-arr[i-1]):q,0)/13*3;pos={d,e:last,sl:last-d*atr*1.5,tp:last+d*atr*3};logl(s.call+" "+p+" at "+last.toFixed(5)+" with stop-loss "+pos.sl.toFixed(5))}}
+function analyse_for(p){const a=data[p],s20=sma(a,20),s50=sma(a,50),r=rsi(a);let sc=(s20>s50?1:-1)+(r>70?-1:r<30?1:0)+(a[a.length-1]>s20?.5:-.5);return{call:sc>=1.5?"BUY":sc<=-1.5?"SELL":"HOLD"}}
+$("kill").onclick=()=>{$("autoOn").checked=false;halted=true;pos&&logl("Kill switch: position closed.");pos=null;logl("Kill switch pressed. Auto-trading is off.")}
+$("autoOn").onchange=()=>{if($("autoOn").checked)halted=false}
+$("reset").onclick=()=>{bal=10000;day=0;pos=null;halted=false;$("autoOn").checked=false;$("log").innerHTML='<span class="note">No trades yet. Turn on auto-trading to start.</span>';updAuto()}
+
+refresh();updAuto();setInterval(tick,1500);addEventListener("resize",draw);
+</script>
+<div class="ob" id="ob" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="obT">
+<h2 id="obT">Allow access</h2>
+<p class="sub">FX Pilot needs a few permissions to coach your trading. You can change them anytime in your browser or phone settings.</p>
+<button id="obCam">Allow camera and photos</button><p class="note" id="obCamS"></p>
+<button id="obScr">Allow screen sharing</button><p class="note" id="obScrS"></p>
+<button class="ghost" id="obGo">Continue</button></div></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+var seen=false;try{seen=localStorage.getItem("fx_onboarded")==="1"}catch(e){}
+if(!seen)$("ob").hidden=false;
+$("obCam").onclick=async function(){try{var st=await navigator.mediaDevices.getUserMedia({video:true});st.getTracks().forEach(function(t){t.stop()});$("obCamS").textContent="Camera allowed. Photos are picked with the upload button in the Coach tab.";$("obCamS").className="note ok"}catch(e){$("obCamS").textContent="Camera not allowed or not available. You can still upload screenshots from your photos."}};
+$("obScr").onclick=function(){$("ob").hidden=true;startShare();};
+$("obGo").onclick=function(){$("ob").hidden=true;try{localStorage.setItem("fx_onboarded","1")}catch(e){}};
+})();
+</script>
+<script>
+(function(){
+var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;
+var SC=C.registerPlugin("ScreenCapture"),$=function(i){return document.getElementById(i)},tm=null,n=0,on=false;
+window.startShare=async function(){
+ try{await SC.start();}catch(e){$("shareMsg").textContent="Screen recording permission was not given.";return}
+ on=true;n=0;$("stop").hidden=false;onShareOn();clearInterval(fT);
+ $("shareMsg").textContent="Sharing your phone screen. Switch to MT5 or TradingView and the coach reads it.";
+ tm=setInterval(async function(){try{var r=await SC.grabFrame();$("shotImg").src="data:image/jpeg;base64,"+r.data;$("shotImg").hidden=false;n++;$("pillTxt").textContent="Coach is watching \u00b7 "+n+" frames read";if(n===1)report()}catch(e){}},5000)};
+window.stopShare=function(){on=false;clearInterval(tm);try{SC.stop()}catch(e){}onShareOff();$("stop").hidden=true;$("shareMsg").textContent="Sharing stopped."};
+$("share").onclick=startShare;$("navShare").onclick=function(){on?stopShare():startShare()};$("stop").onclick=stopShare;$("pillStop").onclick=stopShare;
+})();
+</script>
+</body>
+</html>
